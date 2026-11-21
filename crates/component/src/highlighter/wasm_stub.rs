@@ -439,8 +439,11 @@ pub struct HighlightThemeStyle {
     pub editor_background: Option<gpui::Hsla>,
     pub editor_foreground: Option<gpui::Hsla>,
     pub editor_active_line: Option<gpui::Hsla>,
+
+    // CUSTOM
     pub editor_line_number: Option<gpui::Hsla>,
     pub editor_active_line_number: Option<gpui::Hsla>,
+
     pub editor_invisible: Option<gpui::Hsla>,
     #[serde(rename = "editor.gutter.background")]
     pub editor_gutter_background: Option<gpui::Hsla>,

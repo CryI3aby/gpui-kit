@@ -175,8 +175,11 @@ impl Default for InputEditorStyle {
             diagnostics: DiagnosticColors::default(),
             highlight_styles: Arc::new(NoHighlightStyles),
             editor_invisible: None,
+
+            // CUSTOM
             editor_active_line: None,
             editor_gutter_background: None,
+
             fold_icon_renderer: None,
 
             line_number: None,

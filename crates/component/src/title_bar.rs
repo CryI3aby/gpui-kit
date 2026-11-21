@@ -379,13 +379,21 @@ impl RenderOnce for TitleBar {
         let radii = crate::window_corner_radii(window, cx);
         let button_layout = window_button_layout(cx);
 
-        div().flex_shrink_0().child(
+        div()//.flex_shrink_0()
+            .child(
             div()
                 .id("title-bar")
                 .flex_row_dir(cx)
                 .when(is_linux, |this| this.flex_row())
                 .items_center()
                 .justify_between()
+                .min_w_0()
+
+                // CUSTOM
+                .w_full()
+                .overflow_hidden()
+                // CUSTOM
+
                 .h(TITLE_BAR_HEIGHT)
                 // macOS draws its traffic lights on the left whatever the
                 // direction; elsewhere the padding is on the start edge.
@@ -466,6 +474,11 @@ impl RenderOnce for TitleBar {
                         .justify_between()
                         .flex_shrink_0()
                         .flex_1()
+                        // CUSTOM
+                        .min_w_0()
+                        .overflow_hidden()
+                        // CUSTOM
+
                         .when(!is_web, |this| {
                             this.window_control_area(WindowControlArea::Drag)
                                 .when(window.is_fullscreen(), |this| this.ps(rems(0.75), cx))

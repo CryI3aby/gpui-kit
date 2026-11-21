@@ -61,6 +61,9 @@ pub struct TabBar {
     menu: bool,
     max_width: Option<Pixels>,
     on_click: Option<Rc<dyn Fn(&usize, &mut Window, &mut App) + 'static>>,
+
+    // Custom
+    bordered: bool,
 }
 
 impl TabBar {
@@ -82,7 +85,16 @@ impl TabBar {
             on_click: None,
             menu: false,
             max_width: None,
+
+            // CUSTOM
+            bordered: true,
         }
+    }
+
+    // CUSTOM
+    pub fn bordered(mut self, bordered: bool) -> Self {
+        self.bordered = bordered;
+        self
     }
 
     /// Set the Tab variant, all children will inherit the variant.
@@ -663,7 +675,9 @@ impl RenderOnce for TabBar {
             .bg(bg)
             .text_color(cx.theme().tab_foreground)
             .when(
-                self.variant == TabVariant::Underline || self.variant == TabVariant::Tab,
+                // CUSTOM
+                self.bordered
+                    && (self.variant == TabVariant::Underline || self.variant == TabVariant::Tab),
                 |this| {
                     this.child(
                         div()

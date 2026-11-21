@@ -4108,6 +4108,16 @@ impl<M: InputModeKind, R: EditorLineNumberRenderer> Element for TextElement<M, R
             editor_style.background
         };
 
+        // CUSTOM
+        let gutter_see_through = editor_style
+            .editor_gutter_background
+            .map_or(false, |color| color.a < 1.0);
+        let active_line_left = if gutter_see_through {
+            editor_paddings.left
+        } else {
+            px(0.)
+        };
+
         for background in std::mem::take(&mut prepaint.folded_lines.backgrounds) {
             window.paint_quad(background);
         }
@@ -4131,7 +4141,8 @@ impl<M: InputModeKind, R: EditorLineNumberRenderer> Element for TextElement<M, R
                 if is_active {
                     if let Some(bg_color) = active_line_color {
                         window.paint_quad(fill(
-                            Bounds::new(p, size(bounds.size.width, height)),
+                            // CUSTOM
+                            Bounds::new(p, size(bounds.size.width + active_line_left, height)),
                             bg_color,
                         ));
                     }
@@ -4356,7 +4367,8 @@ impl<M: InputModeKind, R: EditorLineNumberRenderer> Element for TextElement<M, R
 
                 let height = line_height * *rows as f32;
                 // paint active line number background
-                if is_active {
+                // CUSTOM
+                if is_active && !gutter_see_through {
                     if let Some(bg_color) = active_line_color {
                         window.paint_quad(fill(
                             Bounds::new(

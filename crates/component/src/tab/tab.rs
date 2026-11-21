@@ -274,7 +274,9 @@ impl TabVariant {
         match self {
             TabVariant::Tab => TabStyle {
                 fg: cx.theme().tab_active_foreground,
-                bg: cx.theme().tokens.tab_active.into(),
+                // CUSTOM
+                bg: gpui::rgba(0x1A1A1A59).into(),
+                // bg: cx.theme().tokens.tab_active.into(),
                 borders: Edges {
                     left: px(1.),
                     right: px(1.),
@@ -533,6 +535,11 @@ impl Default for TabStyle {
 /// A Tab element for the [`super::TabBar`].
 #[derive(IntoElement)]
 pub struct Tab {
+
+    // CUSTOM
+    label_size: Option<Pixels>,
+    indicator_color: Option<Hsla>,
+
     ix: usize,
     base: gpui_base::Tab,
     pub(super) label: Option<SharedString>,
@@ -594,6 +601,11 @@ impl From<IconName> for Tab {
 impl Default for Tab {
     fn default() -> Self {
         Self {
+
+            // CUSTOM
+            label_size: None,
+            indicator_color: None,
+
             ix: 0,
             base: gpui_base::Tab::new(0usize),
             label: None,
@@ -619,6 +631,19 @@ impl Default for Tab {
 }
 
 impl Tab {
+
+    // CUSTOM
+    pub fn label_size(mut self, size: Pixels) -> Self {
+        self.label_size = Some(size);
+        self
+    }
+
+    pub fn indicator_color(mut self, color: impl Into<Hsla>) -> Self {
+        self.indicator_color = Some(color.into());
+        self
+    }
+
+
     /// Create a new tab with a label.
     pub fn new() -> Self {
         Self::default()
@@ -871,14 +896,14 @@ impl RenderOnce for Tab {
             .line_height(relative(1.25))
             .whitespace_nowrap()
             .items_center()
-            .justify_center()
+            // .justify_center()
             .overflow_hidden()
             .margins(inner_margins)
             // Normally the label decides the tab width, so it never shrinks. With
             // `max_width` it is the one part that gives way.
             .map(|this| match max_width {
                 Some(_) => this.flex_auto(),
-                None => this.flex_shrink_0(),
+                None => this.flex_auto(),
             })
             .map(|this| match self.icon {
                 // `flex_1()` above zeroes the basis, so `w` alone collapses the
@@ -894,19 +919,33 @@ impl RenderOnce for Tab {
                     })),
                 None => this
                     .paddings(inner_paddings)
+                    // CUSTOM
                     .map(|this| match (self.label, max_width) {
-                        // Text always takes its natural width, so it needs a box
-                        // that is allowed to shrink to ellipsize inside of.
-                        (Some(label), Some(_)) => this.child(
-                            div()
+                        (Some(label), Some(_)) => {
+                            let mut el = div()
                                 .min_w_0()
                                 .whitespace_nowrap()
                                 .text_ellipsis()
-                                .child(label),
-                        ),
-                        (Some(label), None) => this.child(label),
+                                .child(label);
+                            if let Some(size) = self.label_size {
+                                el = el.text_size(size);
+                            }
+                            this.child(el)
+                        }
+                        (Some(label), None) => {
+                            let mut el = div()
+                                .min_w_0()
+                                .whitespace_nowrap()
+                                .text_ellipsis()
+                                .child(label);
+                            if let Some(size) = self.label_size {
+                                el = el.text_size(size);
+                            }
+                            this.child(el)
+                        }
                         (None, _) => this,
                     })
+
                     .children(self.children)
                     // With the prefix's gap, 8px between icon and title, as in a Button.
                     .when(folder && has_prefix, |this| this.ps(px(4.), cx)),
@@ -980,7 +1019,7 @@ impl RenderOnce for Tab {
             })
             .gap_1()
             .items_center()
-            .flex_shrink_0()
+            // .flex_shrink_0()
             .h(height)
             // A folder tab's curves reach past its bounds.
             .when(!folder, |this| this.overflow_hidden())
@@ -1001,6 +1040,18 @@ impl RenderOnce for Tab {
                     .border_t(normal_style.borders.top)
                     .border_b(normal_style.borders.bottom)
                     .border_color(normal_style.border_color)
+            })
+            .when(self.selected && !folder, |this| {
+                let color = self.indicator_color.unwrap_or_else(|| cx.theme().primary);
+                this.child(
+                    div()
+                        .absolute()
+                        .top_0()
+                        .left_0()
+                        .right_0()
+                        .h(px(3.))
+                        .bg(color),
+                )
             })
             .hover(|this| {
                 // Always register the hover style: GPUI only refreshes the cached
