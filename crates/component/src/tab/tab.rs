@@ -275,7 +275,7 @@ impl TabVariant {
             TabVariant::Tab => TabStyle {
                 fg: cx.theme().tab_active_foreground,
                 // CUSTOM
-                bg: gpui::rgba(0x1A1A1A59).into(),
+                bg: gpui::rgba(0x23232359).into(),
                 // bg: cx.theme().tokens.tab_active.into(),
                 borders: Edges {
                     left: px(1.),
@@ -539,6 +539,7 @@ pub struct Tab {
     // CUSTOM
     label_size: Option<Pixels>,
     indicator_color: Option<Hsla>,
+    height: Option<Pixels>,
 
     ix: usize,
     base: gpui_base::Tab,
@@ -605,6 +606,7 @@ impl Default for Tab {
             // CUSTOM
             label_size: None,
             indicator_color: None,
+            height: None,
 
             ix: 0,
             base: gpui_base::Tab::new(0usize),
@@ -640,6 +642,11 @@ impl Tab {
 
     pub fn indicator_color(mut self, color: impl Into<Hsla>) -> Self {
         self.indicator_color = Some(color.into());
+        self
+    }
+
+    pub fn tab_height(mut self, height: Pixels) -> Self {
+        self.height = Some(height);
         self
     }
 
@@ -832,7 +839,11 @@ impl RenderOnce for Tab {
         let inner_paddings = self.variant.inner_paddings(self.size);
         let inner_margins = self.variant.inner_margins(self.size);
         let inner_height = self.variant.inner_height(self.size);
-        let height = self.variant.height(self.size);
+
+        // CUSTOM
+        // let height = self.variant.height(self.size);
+        let height = self.height.unwrap_or_else(|| self.variant.height(self.size));
+
         let aria_label = self.a11y_label();
         let folder = self.variant == TabVariant::Folder;
         let metrics = FolderTabMetrics::new(self.size, cx);

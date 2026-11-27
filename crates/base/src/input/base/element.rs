@@ -4141,8 +4141,10 @@ impl<M: InputModeKind, R: EditorLineNumberRenderer> Element for TextElement<M, R
                 if is_active {
                     if let Some(bg_color) = active_line_color {
                         window.paint_quad(fill(
+
                             // CUSTOM
                             Bounds::new(p, size(bounds.size.width + active_line_left, height)),
+
                             bg_color,
                         ));
                     }
