@@ -4588,6 +4588,22 @@ impl<M: InputModeKind, R: EditorLineNumberRenderer> Element for TextElement<M, R
             window.paint_quad(background);
         }
 
+        // CUSTOM
+        let gutter_transparent = editor_style
+            .editor_gutter_background
+            .is_some_and(|c| c.a < 1.0);
+        let active_line_rect = |row_y: Pixels, height: Pixels| {
+            let pad = if gutter_transparent {
+                editor_paddings.left
+            } else {
+                px(0.)
+            };
+            Bounds::new(
+                point(input_bounds.origin.x - pad, row_y),
+                size(bounds.size.width + pad, height),
+            )
+        };
+
         // Paint active line
         if let Some(line_numbers) = prepaint.line_numbers.as_ref() {
             // Each item is the normal lines, painted where its row is laid out.
@@ -4597,15 +4613,13 @@ impl<M: InputModeKind, R: EditorLineNumberRenderer> Element for TextElement<M, R
                 .zip(prepaint.last_layout.row_extents())
             {
                 let is_active = prepaint.active_row == Some(buffer_line);
-                let p = point(input_bounds.origin.x, origin.y + top);
+                // CUSTOM
+                let row_y = origin.y + top;
                 let height = line_height * *rows as f32;
                 // Paint the current line background
                 if is_active {
                     if let Some(bg_color) = active_line_color {
-                        window.paint_quad(fill(
-                            Bounds::new(p, size(bounds.size.width, height)),
-                            bg_color,
-                        ));
+                        window.paint_quad(fill(active_line_rect(row_y, height), bg_color));
                     }
                 }
             }
@@ -4824,7 +4838,7 @@ impl<M: InputModeKind, R: EditorLineNumberRenderer> Element for TextElement<M, R
 
                 let height = line_height * *rows as f32;
                 // paint active line number background
-                if is_active {
+                if is_active && !gutter_transparent {
                     if let Some(bg_color) = active_line_color {
                         window.paint_quad(fill(
                             Bounds::new(
