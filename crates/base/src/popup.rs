@@ -9,7 +9,7 @@ use gpui::{
 use crate::{LayoutDirection, Positioner, ResolvedPosition, StyledExt as _};
 
 /// Distance kept between a popup and the window edge.
-const WINDOW_MARGIN: Pixels = px(8.);
+const WINDOW_MARGIN: Pixels = px(3.);
 
 /// Deferred paint priority for interactive surfaces that must appear above dialogs.
 pub const POPUP_PRIORITY: usize = 100;
